@@ -42,15 +42,28 @@
   }
   ['click', 'keydown', 'pointermove'].forEach((e) => document.addEventListener(e, touch, { passive: true }));
 
+  let widget;
+  if (window.foxTurnstileKey) {
+    window.startAdminChallenge = () => {
+      widget = window.turnstile.render('#challenge', {sitekey: window.foxTurnstileKey, language: 'pt-br'});
+    };
+    const loader = document.createElement('script');
+    loader.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=startAdminChallenge&render=explicit';
+    loader.onerror = () => fail('Não foi possível carregar a verificação. Recarregue a página.');
+    document.head.appendChild(loader);
+  }
+
   async function signIn() {
     fail('');
     const email = $('email').value.trim(), password = $('senha').value;
     if (!email || !password) return fail('Preencha e-mail e senha.');
+    const proof = widget != null ? window.turnstile.getResponse(widget) : '';
+    if (window.foxTurnstileKey && !proof) return fail('Conclua a verificação de segurança.');
     try {
-      setSession(await api('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password }, auth: false }));
+      setSession(await api('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password, gotrue_meta_security: { captcha_token: proof || undefined } }, auth: false }));
     } catch (e) {
       return fail(e.status === 400 ? 'E-mail ou senha incorretos.' : 'Não foi possível entrar: ' + e.message);
-    }
+    } finally { if (widget != null) window.turnstile.reset(widget); }
     $('senha').value = '';
     $('sair').hidden = false;
     touch();

@@ -22,6 +22,7 @@
 <li><strong>Conta:</strong> e-mail e, se você entrar com o Google, o identificador da sua conta Google. A senha é guardada pelo serviço de autenticação de forma cifrada; nós não temos acesso a ela.</li>
 <li><strong>Questionário:</strong> objetivo, nível, dias e tempo de treino, ano de nascimento, sexo, altura e peso, dores por região, gestação ou pós-parto, respostas de prontidão para atividade física, padrão alimentar e alergias. Parte desses dados é <strong>dado de saúde</strong> e só é usada com o seu consentimento específico.</li>
 <li><strong>Treinos:</strong> dias do desafio e treinos feitos, duração, esforço e desconforto relatado.</li>
+<li><strong>Assinatura:</strong> plano escolhido, situação (teste grátis, ativa, cancelada), datas de início e de validade e o código da compra no Google Play. Nunca recebemos dados do cartão.</li>
 <li><strong>Musculação:</strong> os treinos que você monta e, em cada sessão, os exercícios, séries, repetições e cargas registradas. Os favoritos da biblioteca ficam só no seu aparelho.</li>
 <li><strong>Atividades importadas do relógio:</strong> se você enviar o print do resumo de uma atividade, guardamos só os números que você confirmar (tipo, data, duração, distância, calorias, batimentos e passos). Veja a seção sobre foto abaixo.</li>
 <li><strong>Atividades com GPS:</strong> o percurso (mapa) fica <strong>somente no seu aparelho</strong>. Para a conta vai apenas o resumo: tipo, data, duração, distância, calorias e batimentos médio e máximo.</li>
@@ -43,13 +44,15 @@
 <p>Usamos fornecedores que tratam dados em nosso nome, só para o funcionamento do app:</p>
 <ul>
 <li><strong>Supabase:</strong> banco de dados, autenticação e armazenamento dos vídeos.</li>
+<li><strong>Cloudflare Turnstile:</strong> quando a autenticação solicita verificação antirrobô, o serviço recebe sinais técnicos do navegador e da conexão para distinguir acesso humano de automação.</li>
+<li><strong>Cloudflare Turnstile:</strong> quando a autenticação solicita verificação antirrobô, o serviço recebe sinais técnicos do navegador e da conexão para distinguir acesso humano de automação.</li>
 <li><strong>Anthropic:</strong> análise da foto de refeição, só quando você usa esse recurso.</li>
-<li><strong>Google:</strong> login com Google e, quando houver, pagamentos pelo Google Play.</li>
+<li><strong>Google:</strong> login com Google e pagamentos pelo Google Play. O pagamento e o cartão ficam só com o Google; nós recebemos apenas a confirmação da assinatura (plano, situação e validade) para liberar o Premium.</li>
 <li><strong>OpenStreetMap:</strong> imagens do mapa durante atividades.</li>
 </ul>
 <p>Esses serviços podem ficar fora do Brasil. Nesses casos a transferência segue a LGPD (art. 33), com contratos e medidas de segurança dos fornecedores.</p>
 <h2>Por quanto tempo guardamos</h2>
-<p>Enquanto sua conta existir. Ao excluir a conta, apagamos seus dados dos nossos servidores. Os dados guardados apenas no aparelho são apagados ao desinstalar o app.</p>
+<p>Enquanto sua conta existir. Ao excluir a conta, apagamos seus dados dos nossos servidores. Nesta versão, a exclusão também remove os registros locais vinculados à conta. Registros antigos sem identificação de titular deixam de aparecer e podem ser apagados limpando os dados do aplicativo no Android.</p>
 <h2>Seus direitos</h2>
 <p>Você pode confirmar quais dados temos, acessá-los, corrigi-los, exportá-los, pedir a exclusão e retirar consentimentos.</p>
 <ul>
