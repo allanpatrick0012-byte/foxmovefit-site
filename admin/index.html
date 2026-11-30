@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://pqiustlomkfjwhdruaqz.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self'; img-src 'self' data:; connect-src https://pqiustlomkfjwhdruaqz.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Painel · Fox Move Fit</title>
 <link rel="stylesheet" href="/admin/admin.css">
 <link rel="icon" href="/favicon.png">
@@ -21,6 +21,7 @@
     <p class="muted">Acesso só para a equipe. Use a mesma conta do app.</p>
     <label>E-mail <input id="email" type="email" autocomplete="username" required></label>
     <label>Senha <input id="senha" type="password" autocomplete="current-password" required></label>
+    <div id="challenge"></div>
     <button id="btn-entrar">Continuar</button>
   </section>
 
@@ -64,6 +65,7 @@
     <p class="muted small">Por segurança, a sessão fica só nesta aba e encerra após 15 minutos sem uso.</p>
   </section>
 </main>
+<script src="/verificacao/config.js"></script>
 <script src="/admin/admin.js"></script>
 </body>
 </html>
