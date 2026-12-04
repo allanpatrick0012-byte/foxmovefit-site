@@ -60,6 +60,15 @@
       <p class="muted small" id="sem-assinaturas" hidden>Ninguém assinou ou começou o teste grátis ainda.</p>
     </div>
     <div class="card">
+      <h2>Cadastrou e não treinou</h2>
+      <p class="muted small">Quem criou conta nos últimos 30 dias e ainda não registrou treino, corrida, água ou refeição. Em vermelho: 2 dias ou mais sem começar. Último acesso = última vez que abriu o app ou entrou.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Cadastro em</th><th>Nome</th><th>E-mail</th><th>Desde o cadastro</th><th>Questionário</th><th>Treina em</th><th>Último acesso</th></tr></thead>
+        <tbody id="parados"></tbody>
+      </table></div>
+      <p class="muted small" id="sem-parados" hidden>Todo mundo que se cadastrou já registrou alguma atividade.</p>
+    </div>
+    <div class="card">
       <h2>Cadastros por dia (últimos 30 dias)</h2>
       <div class="bars" id="barras"></div>
     </div>
@@ -67,7 +76,7 @@
       <h2>Últimos cadastros</h2>
       <p class="muted small">E-mail mascarado por segurança. Atividade = último treino, corrida ou registro de água e refeições.</p>
       <div class="scroll"><table>
-        <thead><tr><th>Entrou em</th><th>Nome</th><th>E-mail</th><th>Login</th><th>Questionário</th><th>Treina em</th><th>Última atividade</th><th>Assinatura</th></tr></thead>
+        <thead><tr><th>Entrou em</th><th>Nome</th><th>E-mail</th><th>Login</th><th>Questionário</th><th>Treina em</th><th>Último acesso</th><th>Última atividade</th><th>Assinatura</th></tr></thead>
         <tbody id="usuarios"></tbody>
       </table></div>
     </div>

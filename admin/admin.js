@@ -128,7 +128,8 @@
     const t = o.totals;
     const kpis = [
       ['Usuários', t.users], ['Novos hoje', t.new_today], ['Novos em 7 dias', t.new_7d], ['Novos em 30 dias', t.new_30d],
-      ['Ativos em 7 dias', t.active_7d], ['Fizeram o questionário', t.onboarding_done],
+      ['Entraram em 7 dias', t.opened_7d], ['Treinaram em 7 dias', t.active_7d],
+      ['Cadastrou e não treinou (30 dias)', t.no_workout_30d], ['Fizeram o questionário', t.onboarding_done],
       ['Assinantes ativos', t.subscribers], ['Em teste grátis', t.trials], ['Teste acaba em até 2 dias', t.trials_ending_2d],
       ['Receita mensal estimada', brl(t.mrr_cents)], ['Vagas do lançamento', t.launch_remaining ?? 'encerrada'],
       ['Cancelados ou vencidos', t.canceled_or_expired],
@@ -165,11 +166,20 @@
       subs.append(tr);
     }
     $('sem-assinaturas').hidden = (o.subscriptions || []).length > 0;
+    const parados = $('parados'); parados.replaceChildren();
+    for (const u of o.no_workout || []) {
+      const tr = document.createElement('tr');
+      const dias = u.days_since === 0 ? 'Hoje' : u.days_since === 1 ? 'Há 1 dia' : 'Há ' + u.days_since + ' dias';
+      tr.append(td(fmtDate(u.created_at)), td(u.name), td(u.email), td(dias, u.days_since >= 2 ? 'alerta' : ''),
+        td(u.onboarding ? 'Sim' : 'Não'), td(PLACE[u.location] || u.location), td(fmtDate(u.last_seen)));
+      parados.append(tr);
+    }
+    $('sem-parados').hidden = (o.no_workout || []).length > 0;
     const body = $('usuarios'); body.replaceChildren();
     for (const u of o.recent_users) {
       const tr = document.createElement('tr');
       tr.append(td(fmtDate(u.created_at)), td(u.name), td(u.email), td(u.provider === 'google' ? 'Google' : 'E-mail'),
-        td(u.onboarding ? 'Sim' : 'Não'), td(PLACE[u.location] || u.location), td(fmtDate(u.last_activity)),
+        td(u.onboarding ? 'Sim' : 'Não'), td(PLACE[u.location] || u.location), td(fmtDate(u.last_seen)), td(fmtDate(u.last_activity)),
         td(subLabel(u.subscription), u.subscription === 'active' || u.subscription === 'trial' ? 'ok' : ''));
       body.append(tr);
     }
