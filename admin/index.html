@@ -30,14 +30,14 @@
     <p class="muted">Obrigatória para ver o painel. Abra o Google Authenticator (ou outro app de código), toque em <b>+</b> e leia o QR code.</p>
     <img id="qr" alt="QR code para o app autenticador" width="200" height="200">
     <p class="muted small">Sem câmera? Digite esta chave no app: <code id="segredo"></code></p>
-    <label>Código de 6 dígitos <input id="codigo-novo" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+    <label>Código de 6 dígitos <input id="codigo-novo" inputmode="numeric" autocomplete="one-time-code" maxlength="9"></label>
     <button id="btn-ativar">Ativar e entrar</button>
   </section>
 
   <section id="verificar-2fa" class="card narrow" hidden>
     <h1>Código de verificação</h1>
     <p class="muted">Digite o código de 6 dígitos do seu app autenticador.</p>
-    <label>Código <input id="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+    <label>Código <input id="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="9"></label>
     <button id="btn-verificar">Entrar</button>
   </section>
 

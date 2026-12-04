@@ -79,19 +79,27 @@
     for (const f of user.factors || []) if (f.status !== 'verified') await api('/auth/v1/factors/' + f.id, { method: 'DELETE' }).catch(() => {});
     const f = await api('/auth/v1/factors', { method: 'POST', body: { factor_type: 'totp', friendly_name: 'Painel ' + new Date().toISOString().slice(0, 10) } });
     factorId = f.id;
-    $('qr').src = f.totp.qr_code;
-    $('segredo').textContent = f.totp.secret;
+    $('qr').src = qrSrc(f.totp.qr_code);
+    $('segredo').textContent = f.totp.secret.replace(/(.{4})(?=.)/g, '$1 ');
     show('cadastrar-2fa');
+  }
+
+  // O Supabase devolve o SVG cru dentro do data URI; caracteres como # quebram a imagem. Recodifica.
+  function qrSrc(qr) {
+    const i = qr.indexOf(',');
+    if (!qr.startsWith('data:image/svg+xml') || qr.includes(';base64,') || !qr.slice(i + 1).trimStart().startsWith('<')) return qr;
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(qr.slice(i + 1));
   }
 
   async function verify(code) {
     fail('');
+    code = (code || '').replace(/\D/g, '');
     if (!/^\d{6}$/.test(code)) return fail('O código tem 6 dígitos.');
     try {
       const ch = await api('/auth/v1/factors/' + factorId + '/challenge', { method: 'POST', body: {} });
       setSession(await api('/auth/v1/factors/' + factorId + '/verify', { method: 'POST', body: { challenge_id: ch.id, code } }));
     } catch (e) {
-      return fail('Código inválido ou vencido. Tente o próximo código.');
+      return fail('Código não aceito (' + e.message + '). Confira se o horário do celular está automático e use o próximo código.');
     }
     $('segredo').textContent = '';
     $('qr').removeAttribute('src');
