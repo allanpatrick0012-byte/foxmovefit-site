@@ -34,3 +34,4 @@ table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 th { color: var(--muted); font-weight: 600; }
 td.ok { color: var(--green); font-weight: 700; }
+td.alerta { color: var(--danger); font-weight: 700; }
