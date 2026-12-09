@@ -45,66 +45,156 @@
 
   <section id="painel" hidden>
     <div class="head">
-      <h1>Visão geral</h1>
+      <h1 id="titulo-aba">Visão geral</h1>
       <span class="muted small" id="atualizado"></span>
       <button id="btn-atualizar" class="ghost">Atualizar</button>
     </div>
-    <div class="kpis" id="kpis"></div>
-    <div class="card">
-      <h2>Premium grátis (7 dias desde o cadastro)</h2>
-      <p class="muted small">Quem ainda não assinou e está nos 7 dias grátis, primeiro quem acaba antes (em vermelho: 2 dias ou menos). Contas com mais de 7 dias ganham 3 dias de aviso contados da primeira vez que abrirem a versão nova do app.</p>
-      <div class="scroll"><table>
-        <thead><tr><th>Cadastro em</th><th>Nome</th><th>E-mail</th><th>Falta</th><th>Termina em</th><th>Último acesso</th><th>Última atividade</th></tr></thead>
-        <tbody id="gratis"></tbody>
-      </table></div>
-      <p class="muted small" id="sem-gratis" hidden>Ninguém no período grátis agora.</p>
+    <nav class="abas" role="tablist" aria-label="Seções do painel">
+      <button role="tab" data-aba="geral">Visão geral</button>
+      <button role="tab" data-aba="usuarios">Usuários</button>
+      <button role="tab" data-aba="assinaturas">Assinaturas</button>
+      <button role="tab" data-aba="gratis">Premium grátis</button>
+      <button role="tab" data-aba="cortesia">Cortesia</button>
+      <button role="tab" data-aba="emails">E-mails</button>
+      <button role="tab" data-aba="historico">Histórico</button>
+    </nav>
+
+    <div class="aba" data-aba="geral" role="tabpanel">
+      <h2 class="grupo">Pessoas</h2>
+      <div class="kpis" id="kpis-pessoas"></div>
+      <h2 class="grupo">Premium e receita</h2>
+      <div class="kpis" id="kpis-premium"></div>
+      <div class="card">
+        <h2>Cadastros por dia (últimos 30 dias)</h2>
+        <div class="bars" id="barras"></div>
+      </div>
+      <div class="card">
+        <h2>Últimas decisões</h2>
+        <p class="muted small">As anotações mais recentes da aba Histórico.</p>
+        <ul class="notas" id="geral-notas"></ul>
+      </div>
     </div>
-    <div class="card">
-      <h2>Assinaturas da Play</h2>
-      <p class="muted small">Primeiro quem está no teste grátis (com quantos dias faltam para a 1ª cobrança), depois quem assina e por último quem cancelou. Compras com cartão de teste aparecem marcadas e não entram nas contagens.</p>
-      <div class="scroll"><table>
-        <thead><tr><th>Nome</th><th>E-mail</th><th>Situação</th><th>Plano</th><th>Dia</th><th>1ª cobrança / renova em</th><th>Renovação</th><th>Última atividade</th></tr></thead>
-        <tbody id="assinaturas"></tbody>
-      </table></div>
-      <p class="muted small" id="sem-assinaturas" hidden>Ninguém assinou ou começou o teste grátis ainda.</p>
+
+    <div class="aba" data-aba="usuarios" role="tabpanel" hidden>
+      <div class="card">
+        <h2>Cadastrou e não treinou</h2>
+        <p class="muted small">Quem criou conta nos últimos 30 dias e ainda não registrou treino, corrida, água ou refeição. Em vermelho: 2 dias ou mais sem começar. Último acesso = última vez que abriu o app ou entrou.</p>
+        <div class="scroll"><table>
+          <thead><tr><th>Cadastro em</th><th>Nome</th><th>E-mail</th><th>Desde o cadastro</th><th>Questionário</th><th>Treina em</th><th>Último acesso</th></tr></thead>
+          <tbody id="parados"></tbody>
+        </table></div>
+        <p class="muted small" id="sem-parados" hidden>Todo mundo que se cadastrou já registrou alguma atividade.</p>
+      </div>
+      <div class="card">
+        <h2>Últimos cadastros</h2>
+        <p class="muted small">E-mail mascarado por segurança. Atividade = último treino, corrida ou registro de água e refeições.</p>
+        <label class="filtro">Buscar por nome ou e-mail <input id="busca-usuarios" type="search" autocomplete="off"></label>
+        <div class="scroll"><table>
+          <thead><tr><th>Entrou em</th><th>Nome</th><th>E-mail</th><th>Login</th><th>Questionário</th><th>Treina em</th><th>Último acesso</th><th>Última atividade</th><th>Assinatura</th></tr></thead>
+          <tbody id="usuarios"></tbody>
+        </table></div>
+      </div>
     </div>
-    <div class="card" id="emails">
-      <h2>E-mails do período grátis</h2>
-      <p class="muted small">Quem vai receber no próximo envio (todo dia às 10h). Cada pessoa recebe no máximo um e-mail por dia. &quot;Pular este e-mail&quot; tira só essa mensagem; &quot;Não enviar nenhum&quot; tira a pessoa de todos os e-mails (dá para desfazer abaixo).</p>
-      <p class="erro" id="emails-erro" hidden></p>
-      <div class="kpis" id="emails-kpis"></div>
-      <p class="small" id="emails-resumo"></p>
-      <div class="scroll"><table>
-        <thead><tr><th>Nome</th><th>E-mail</th><th>Mensagem</th><th>Grátis até</th><th>Ações</th></tr></thead>
-        <tbody id="emails-fila"></tbody>
-      </table></div>
-      <h2 class="sub">Não recebem e-mails</h2>
-      <div class="scroll"><table>
-        <thead><tr><th>Nome</th><th>E-mail</th><th>Motivo</th><th>Desde</th><th>Ações</th></tr></thead>
-        <tbody id="emails-bloqueados"></tbody>
-      </table></div>
-      <p class="muted small" id="sem-bloqueados" hidden>Ninguém bloqueado.</p>
+
+    <div class="aba" data-aba="assinaturas" role="tabpanel" hidden>
+      <div class="kpis" id="kpis-assinaturas"></div>
+      <div class="card">
+        <h2>Assinaturas da Play</h2>
+        <p class="muted small">Primeiro quem está no teste grátis (com quantos dias faltam para a 1ª cobrança), depois quem assina e por último quem cancelou. Compras com cartão de teste aparecem marcadas e não entram nas contagens. A cortesia fica na aba própria.</p>
+        <div class="scroll"><table>
+          <thead><tr><th>Nome</th><th>E-mail</th><th>Situação</th><th>Plano</th><th>Dia</th><th>1ª cobrança / renova em</th><th>Renovação</th><th>Última atividade</th></tr></thead>
+          <tbody id="assinaturas"></tbody>
+        </table></div>
+        <p class="muted small" id="sem-assinaturas" hidden>Ninguém assinou ou começou o teste grátis ainda.</p>
+      </div>
     </div>
-    <div class="card">
-      <h2>Cadastrou e não treinou</h2>
-      <p class="muted small">Quem criou conta nos últimos 30 dias e ainda não registrou treino, corrida, água ou refeição. Em vermelho: 2 dias ou mais sem começar. Último acesso = última vez que abriu o app ou entrou.</p>
-      <div class="scroll"><table>
-        <thead><tr><th>Cadastro em</th><th>Nome</th><th>E-mail</th><th>Desde o cadastro</th><th>Questionário</th><th>Treina em</th><th>Último acesso</th></tr></thead>
-        <tbody id="parados"></tbody>
-      </table></div>
-      <p class="muted small" id="sem-parados" hidden>Todo mundo que se cadastrou já registrou alguma atividade.</p>
+
+    <div class="aba" data-aba="gratis" role="tabpanel" hidden>
+      <div class="kpis" id="kpis-gratis"></div>
+      <div class="card">
+        <h2>Premium grátis (7 dias desde o cadastro)</h2>
+        <p class="muted small">Quem ainda não assinou e está nos 7 dias grátis, primeiro quem acaba antes (em vermelho: 2 dias ou menos). Contas com mais de 7 dias ganham 3 dias de aviso contados da primeira vez que abrirem a versão nova do app.</p>
+        <div class="scroll"><table>
+          <thead><tr><th>Cadastro em</th><th>Nome</th><th>E-mail</th><th>Falta</th><th>Termina em</th><th>Último acesso</th><th>Última atividade</th></tr></thead>
+          <tbody id="gratis"></tbody>
+        </table></div>
+        <p class="muted small" id="sem-gratis" hidden>Ninguém no período grátis agora.</p>
+      </div>
     </div>
-    <div class="card">
-      <h2>Cadastros por dia (últimos 30 dias)</h2>
-      <div class="bars" id="barras"></div>
+
+    <div class="aba" data-aba="cortesia" role="tabpanel" hidden>
+      <div class="kpis" id="kpis-cortesia"></div>
+      <div class="card">
+        <h2>Liberar o Premium sem mensalidade</h2>
+        <p class="muted small">Cole um ou vários e-mails (um por linha, ou separados por vírgula). Quem já tem conta com o e-mail ganha o acesso na hora; quem se cadastrar depois com o mesmo e-mail ganha no cadastro. Nada é cobrado e não entra na receita.</p>
+        <label>E-mails <textarea id="cortesia-emails" rows="5" autocomplete="off" spellcheck="false"></textarea></label>
+        <label>Motivo (opcional) <input id="cortesia-nota" maxlength="200" value="Teste de 14 dias"></label>
+        <button id="btn-cortesia">Liberar acesso</button>
+        <p class="small" id="cortesia-resultado" role="status"></p>
+      </div>
+      <div class="card">
+        <h2>Quem tem cortesia</h2>
+        <p class="muted small">&quot;Aguardando cadastro&quot;: ainda não existe conta com esse e-mail. Se a pessoa disser que já se cadastrou, confira se ela usou outro e-mail.</p>
+        <div class="scroll"><table>
+          <thead><tr><th>E-mail</th><th>Nome</th><th>Situação</th><th>Motivo</th><th>Liberado em</th><th>Último login</th><th>Ações</th></tr></thead>
+          <tbody id="cortesia-lista"></tbody>
+        </table></div>
+        <p class="muted small" id="sem-cortesia" hidden>Nenhum e-mail com cortesia ainda.</p>
+      </div>
     </div>
-    <div class="card">
-      <h2>Últimos cadastros</h2>
-      <p class="muted small">E-mail mascarado por segurança. Atividade = último treino, corrida ou registro de água e refeições.</p>
-      <div class="scroll"><table>
-        <thead><tr><th>Entrou em</th><th>Nome</th><th>E-mail</th><th>Login</th><th>Questionário</th><th>Treina em</th><th>Último acesso</th><th>Última atividade</th><th>Assinatura</th></tr></thead>
-        <tbody id="usuarios"></tbody>
-      </table></div>
+
+    <div class="aba" data-aba="emails" role="tabpanel" hidden>
+      <div class="card" id="emails">
+        <h2>E-mails do período grátis</h2>
+        <p class="muted small">Quem vai receber no próximo envio (todo dia às 10h). Cada pessoa recebe no máximo um e-mail por dia. &quot;Pular este e-mail&quot; tira só essa mensagem; &quot;Não enviar nenhum&quot; tira a pessoa de todos os e-mails (dá para desfazer abaixo). Assinantes e cortesia não recebem.</p>
+        <p class="erro" id="emails-erro" hidden></p>
+        <div class="kpis" id="emails-kpis"></div>
+        <p class="small" id="emails-resumo"></p>
+        <div class="scroll"><table>
+          <thead><tr><th>Nome</th><th>E-mail</th><th>Mensagem</th><th>Grátis até</th><th>Ações</th></tr></thead>
+          <tbody id="emails-fila"></tbody>
+        </table></div>
+        <h2 class="sub">Não recebem e-mails</h2>
+        <div class="scroll"><table>
+          <thead><tr><th>Nome</th><th>E-mail</th><th>Motivo</th><th>Desde</th><th>Ações</th></tr></thead>
+          <tbody id="emails-bloqueados"></tbody>
+        </table></div>
+        <p class="muted small" id="sem-bloqueados" hidden>Ninguém bloqueado.</p>
+      </div>
+    </div>
+
+    <div class="aba" data-aba="historico" role="tabpanel" hidden>
+      <div class="card">
+        <h2>Decisões da equipe</h2>
+        <p class="muted small">Anote o que mudou no app, nos anúncios ou nas ofertas, para todo mundo acompanhar.</p>
+        <label>Nova anotação <textarea id="nota-texto" rows="3" maxlength="2000"></textarea></label>
+        <button id="btn-nota">Registrar</button>
+        <ul class="notas" id="notas"></ul>
+      </div>
+      <div class="card">
+        <h2>Últimos 14 dias</h2>
+        <div class="scroll"><table>
+          <thead><tr><th>Dia</th><th>Cadastros</th><th>Pessoas ativas</th><th>Treinos</th><th>Corridas e caminhadas</th><th>E-mails enviados</th><th>Novas assinaturas</th><th>Cortesias</th></tr></thead>
+          <tbody id="dias"></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <h2>Acontecimentos no app (14 dias)</h2>
+        <div class="scroll"><table>
+          <thead><tr><th>Quando</th><th>O quê</th><th>E-mail</th><th>Detalhe</th></tr></thead>
+          <tbody id="eventos"></tbody>
+        </table></div>
+        <p class="muted small" id="sem-eventos" hidden>Nada nos últimos 14 dias.</p>
+      </div>
+      <div class="card">
+        <h2>Ações no painel</h2>
+        <p class="muted small">Tudo o que foi alterado por aqui (abrir o painel não entra).</p>
+        <div class="scroll"><table>
+          <thead><tr><th>Quando</th><th>Quem</th><th>Ação</th><th>Detalhe</th></tr></thead>
+          <tbody id="acoes"></tbody>
+        </table></div>
+        <p class="muted small" id="sem-acoes" hidden>Nenhuma ação registrada ainda.</p>
+      </div>
     </div>
     <p class="muted small">Por segurança, a sessão fica só nesta aba e encerra após 15 minutos sem uso.</p>
   </section>
