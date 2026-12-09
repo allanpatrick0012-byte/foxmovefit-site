@@ -114,6 +114,55 @@
   const SUB = { active: 'Ativa', trial: 'Teste grátis', grace: 'Pagamento pendente', canceled: 'Cancelada', expired: 'Vencida' };
   const subLabel = (s) => (s || '').replace(/^(\w+)/, (m) => SUB[m] || m).replace('(encerrada)', '(encerrada)');
 
+  const kpiBox = (id, items) => {
+    const box = $(id); box.replaceChildren();
+    for (const [label, value, hint] of items) {
+      const d = document.createElement('div'); d.className = 'kpi';
+      const v = document.createElement('b'); v.textContent = String(value ?? '—');
+      const l = document.createElement('span'); l.textContent = label;
+      d.append(v, l);
+      if (hint) { const h = document.createElement('small'); h.textContent = hint; d.append(h); }
+      box.append(d);
+    }
+  };
+  const tag = (text, cor) => { const s = document.createElement('span'); s.className = 'etiqueta' + (cor ? ' ' + cor : ''); s.textContent = text; return s; };
+  const tdNode = (...nodes) => { const c = document.createElement('td'); c.append(...nodes); return c; };
+
+  // Abas: a escolhida fica no endereço (#cortesia) para voltar nela ao atualizar.
+  const TABS = [...document.querySelectorAll('.abas button')];
+  function openTab(name) {
+    if (!TABS.some((b) => b.dataset.aba === name)) name = 'geral';
+    for (const b of TABS) b.setAttribute('aria-selected', String(b.dataset.aba === name));
+    for (const p of document.querySelectorAll('.aba')) p.hidden = p.dataset.aba !== name;
+    const b = TABS.find((x) => x.dataset.aba === name);
+    $('titulo-aba').textContent = b.firstChild.textContent;
+    if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
+  }
+  for (const b of TABS) b.addEventListener('click', () => openTab(b.dataset.aba));
+  window.addEventListener('hashchange', () => { if (!$('painel').hidden) openTab(location.hash.slice(1)); });
+  const countTab = (name, n) => {
+    const b = TABS.find((x) => x.dataset.aba === name);
+    let c = b.querySelector('.conta');
+    if (!n) { if (c) c.remove(); return; }
+    if (!c) { c = document.createElement('span'); c.className = 'conta'; b.append(c); }
+    c.textContent = String(n);
+  };
+
+  let users = [];
+  function renderUsers() {
+    const q = $('busca-usuarios').value.trim().toLowerCase();
+    const body = $('usuarios'); body.replaceChildren();
+    for (const u of users) {
+      if (q && !((u.name || '') + ' ' + (u.email || '')).toLowerCase().includes(q)) continue;
+      const tr = document.createElement('tr');
+      tr.append(td(fmtDate(u.created_at)), td(u.name), td(u.email), td(u.provider === 'google' ? 'Google' : 'E-mail'),
+        td(u.onboarding ? 'Sim' : 'Não'), td(PLACE[u.location] || u.location), td(fmtDate(u.last_seen)), td(fmtDate(u.last_activity)),
+        td(u.subscription === 'cortesia' ? 'Cortesia' : subLabel(u.subscription), ['active', 'trial', 'cortesia'].includes(u.subscription) ? 'ok' : ''));
+      body.append(tr);
+    }
+  }
+  $('busca-usuarios').addEventListener('input', renderUsers);
+
   async function load() {
     fail('');
     let o;
@@ -126,23 +175,23 @@
       return fail('Não foi possível carregar: ' + e.message);
     }
     const t = o.totals;
-    const kpis = [
+    kpiBox('kpis-pessoas', [
       ['Usuários', t.users], ['Novos hoje', t.new_today], ['Novos em 7 dias', t.new_7d], ['Novos em 30 dias', t.new_30d],
       ['Entraram em 7 dias', t.opened_7d], ['Treinaram em 7 dias', t.active_7d],
-      ['Cadastrou e não treinou (30 dias)', t.no_workout_30d], ['Fizeram o questionário', t.onboarding_done],
-      ['No Premium grátis (7 dias)', t.free_active], ['Grátis acaba em até 2 dias', t.free_ending_2d],
-      ['Ganham 3 dias ao atualizar', t.free_pending], ['Grátis terminou, sem assinar', t.free_ended],
-      ['Assinantes ativos', t.subscribers], ['Teste grátis na Play', t.trials],
-      ['Receita mensal estimada', brl(t.mrr_cents)], ['Vagas do lançamento', t.launch_remaining ?? 'encerrada'],
-      ['Cancelados ou vencidos', t.canceled_or_expired],
-    ];
-    const box = $('kpis'); box.replaceChildren();
-    for (const [label, value] of kpis) {
-      const d = document.createElement('div'); d.className = 'kpi';
-      const v = document.createElement('b'); v.textContent = String(value);
-      const l = document.createElement('span'); l.textContent = label;
-      d.append(v, l); box.append(d);
-    }
+      ['Cadastrou e não treinou', t.no_workout_30d, 'últimos 30 dias'], ['Fizeram o questionário', t.onboarding_done],
+    ]);
+    kpiBox('kpis-premium', [
+      ['Assinantes ativos', t.subscribers], ['Teste grátis na Play', t.trials], ['Receita mensal estimada', brl(t.mrr_cents), 'bruta, antes da taxa do Google'],
+      ['Vagas do lançamento', t.launch_remaining ?? 'encerrada'], ['No Premium grátis', t.free_active, '7 dias desde o cadastro'],
+      ['Com cortesia', t.courtesy_active, 'sem mensalidade'],
+    ]);
+    kpiBox('kpis-assinaturas', [
+      ['Assinantes ativos', t.subscribers], ['Teste grátis na Play', t.trials], ['Teste acaba em até 2 dias', t.trials_ending_2d],
+      ['Receita mensal estimada', brl(t.mrr_cents)], ['Vagas do lançamento', t.launch_remaining ?? 'encerrada'], ['Cancelados ou vencidos', t.canceled_or_expired],
+    ]);
+    kpiBox('kpis-gratis', [
+      ['No Premium grátis', t.free_active], ['Acaba em até 2 dias', t.free_ending_2d], ['Ganham 3 dias ao atualizar', t.free_pending], ['Terminou, sem assinar', t.free_ended],
+    ]);
     const bars = $('barras'); bars.replaceChildren();
     const max = Math.max(1, ...o.signups_by_day.map((d) => d.count));
     for (const d of o.signups_by_day) {
@@ -168,6 +217,7 @@
       subs.append(tr);
     }
     $('sem-assinaturas').hidden = (o.subscriptions || []).length > 0;
+    countTab('assinaturas', t.subscribers + t.trials);
     const gratis = $('gratis'); gratis.replaceChildren();
     for (const x of o.free_period || []) {
       const tr = document.createElement('tr');
@@ -178,6 +228,7 @@
       gratis.append(tr);
     }
     $('sem-gratis').hidden = (o.free_period || []).length > 0;
+    countTab('gratis', t.free_active);
     const parados = $('parados'); parados.replaceChildren();
     for (const u of o.no_workout || []) {
       const tr = document.createElement('tr');
@@ -187,26 +238,32 @@
       parados.append(tr);
     }
     $('sem-parados').hidden = (o.no_workout || []).length > 0;
-    const body = $('usuarios'); body.replaceChildren();
-    for (const u of o.recent_users) {
-      const tr = document.createElement('tr');
-      tr.append(td(fmtDate(u.created_at)), td(u.name), td(u.email), td(u.provider === 'google' ? 'Google' : 'E-mail'),
-        td(u.onboarding ? 'Sim' : 'Não'), td(PLACE[u.location] || u.location), td(fmtDate(u.last_seen)), td(fmtDate(u.last_activity)),
-        td(subLabel(u.subscription), u.subscription === 'active' || u.subscription === 'trial' ? 'ok' : ''));
-      body.append(tr);
-    }
+    users = o.recent_users || [];
+    renderUsers();
     $('atualizado').textContent = 'Atualizado em ' + fmtDate(o.generated_at);
     show('painel');
-    await loadEmails();
+    openTab(location.hash.slice(1));
+    await Promise.all([loadEmails(), loadCourtesy(), loadHistory()]);
   }
 
   // E-mails do período grátis: fila do próximo envio, pular um e-mail, bloquear ou desbloquear a pessoa.
   const STEP = { 'boas-vindas': 'Boas-vindas', 'primeiro-treino': 'Primeiro treino', 'faltam-2': 'Faltam 2 dias', terminou: 'Grátis terminou' };
-  const btn = (label, onClick, cls) => {
+  const btn = (label, onClick, cls, after = loadEmails) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'mini' + (cls ? ' ' + cls : ''); b.textContent = label;
     b.addEventListener('click', async () => {
       b.disabled = true;
-      try { await onClick(); await loadEmails(); } catch (e) { fail('Não deu certo: ' + e.message); b.disabled = false; }
+      try { await onClick(); await after(); } catch (e) { fail('Não deu certo: ' + e.message); b.disabled = false; }
+    });
+    return b;
+  };
+  // Botão que pede um segundo clique antes de agir (sem janela de confirmação do navegador).
+  const confirmBtn = (label, confirmLabel, onClick, after) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mini perigo'; b.textContent = label;
+    let armed = false, timer;
+    b.addEventListener('click', async () => {
+      if (!armed) { armed = true; b.textContent = confirmLabel; timer = setTimeout(() => { armed = false; b.textContent = label; }, 4000); return; }
+      clearTimeout(timer); b.disabled = true;
+      try { await onClick(); await after(); } catch (e) { fail('Não deu certo: ' + e.message); b.disabled = false; }
     });
     return b;
   };
@@ -216,16 +273,10 @@
     let e;
     try { e = await api('/rest/v1/rpc/admin_emails', { method: 'POST', body: {} }); } catch (err) { $('emails-erro').textContent = 'Não foi possível carregar os e-mails: ' + err.message; $('emails-erro').hidden = false; return; }
     $('emails-erro').hidden = true;
-    const box = $('emails-kpis'); box.replaceChildren();
     const counts = {};
     for (const q of e.queue) counts[q.step] = (counts[q.step] || 0) + 1;
-    const kpis = [['No próximo envio', e.queue.length], ['Enviados em 7 dias', Object.values(e.sent_7d).reduce((a, b) => a + b, 0)], ['Enviados no total', e.sent_total], ['Não recebem', e.blocked.length]];
-    for (const [label, value] of kpis) {
-      const d = document.createElement('div'); d.className = 'kpi';
-      const v = document.createElement('b'); v.textContent = String(value);
-      const l = document.createElement('span'); l.textContent = label;
-      d.append(v, l); box.append(d);
-    }
+    kpiBox('emails-kpis', [['No próximo envio', e.queue.length], ['Enviados em 7 dias', Object.values(e.sent_7d).reduce((a, b) => a + b, 0)], ['Enviados no total', e.sent_total], ['Não recebem', e.blocked.length]]);
+    countTab('emails', e.queue.length);
     $('emails-resumo').textContent = Object.keys(STEP).filter((k) => counts[k]).map((k) => STEP[k] + ': ' + counts[k]).join(' · ') || 'Ninguém na fila agora.';
     const fila = $('emails-fila'); fila.replaceChildren();
     for (const q of e.queue) {
@@ -246,6 +297,105 @@
     }
     $('sem-bloqueados').hidden = e.blocked.length > 0;
   }
+
+  // Cortesia: e-mails com Premium sem mensalidade.
+  async function loadCourtesy() {
+    let c;
+    try { c = await api('/rest/v1/rpc/admin_courtesy', { method: 'POST', body: {} }); } catch (err) { $('cortesia-resultado').textContent = 'Não foi possível carregar a cortesia: ' + err.message; return; }
+    const items = c.items || [];
+    const active = items.filter((x) => x.active).length;
+    kpiBox('kpis-cortesia', [['E-mails liberados', items.length], ['Já usando no app', active], ['Aguardando cadastro', items.filter((x) => !x.account).length]]);
+    countTab('cortesia', items.length);
+    const body = $('cortesia-lista'); body.replaceChildren();
+    for (const x of items) {
+      const tr = document.createElement('tr');
+      const situacao = !x.account ? tag('Aguardando cadastro', 'laranja')
+        : x.paid ? tag('Assinatura paga ativa', 'vermelha')
+        : x.active ? tag('Premium liberado', 'verde') : tag('Liberando…');
+      const acoes = tdNode(confirmBtn('Remover', 'Confirmar remoção', () => api('/rest/v1/rpc/admin_courtesy_remove', { method: 'POST', body: { p_id: x.id } }), () => Promise.all([loadCourtesy(), loadHistory()])));
+      tr.append(td(x.email), td(x.name), tdNode(situacao), td(x.note), td(fmtDate(x.added_at)), td(fmtDate(x.last_sign_in)), acoes);
+      body.append(tr);
+    }
+    $('sem-cortesia').hidden = items.length > 0;
+  }
+
+  async function addCourtesy() {
+    const emails = $('cortesia-emails').value.trim();
+    const out = $('cortesia-resultado');
+    if (!emails) { out.textContent = 'Cole pelo menos um e-mail.'; return; }
+    $('btn-cortesia').disabled = true;
+    try {
+      const r = await api('/rest/v1/rpc/admin_courtesy_add', { method: 'POST', body: { p_emails: emails, p_note: $('cortesia-nota').value } });
+      const parts = [r.added === 1 ? '1 e-mail liberado' : r.added + ' e-mails liberados'];
+      if (r.already) parts.push(r.already === 1 ? '1 já estava na lista' : r.already + ' já estavam na lista');
+      if (r.invalid.length) parts.push('não reconhecidos: ' + r.invalid.join(', '));
+      out.textContent = parts.join(' · ') + '.';
+      $('cortesia-emails').value = r.invalid.join('\n');
+      await Promise.all([loadCourtesy(), loadHistory()]);
+    } catch (e) {
+      out.textContent = 'Não deu certo: ' + e.message;
+    } finally { $('btn-cortesia').disabled = false; }
+  }
+  $('btn-cortesia').addEventListener('click', addCourtesy);
+
+  // Histórico: decisões anotadas, resumo por dia, acontecimentos no app e ações no painel.
+  const ACTION = {
+    cortesia_add: 'Liberou cortesia', cortesia_remove: 'Removeu cortesia', nota_add: 'Registrou decisão', nota_delete: 'Apagou decisão',
+    email_skip: 'Pulou um e-mail', email_block: 'Bloqueou e-mails de alguém', email_unblock: 'Voltou a enviar e-mails',
+  };
+  const EVENT = {
+    cadastro: ['Cadastro', ''], teste_play: ['Começou teste na Play', 'laranja'], assinatura: ['Assinou', 'verde'],
+    assinatura_fim: ['Assinatura encerrada', 'vermelha'], cortesia: ['Cortesia ativada', 'verde'], email_saiu: ['Saiu dos e-mails', ''],
+  };
+  const noteItem = (n, withDelete) => {
+    const li = document.createElement('li');
+    const p = document.createElement('p'); p.textContent = n.body;
+    const meta = document.createElement('div'); meta.className = 'meta';
+    const when = document.createElement('span'); when.textContent = fmtDate(n.at) + (n.by ? ' · ' + n.by : '');
+    meta.append(when);
+    if (withDelete) meta.append(confirmBtn('Apagar', 'Confirmar', () => api('/rest/v1/rpc/admin_note_delete', { method: 'POST', body: { p_id: n.id } }), loadHistory));
+    li.append(p, meta);
+    return li;
+  };
+
+  async function loadHistory() {
+    let h;
+    try { h = await api('/rest/v1/rpc/admin_history', { method: 'POST', body: {} }); } catch (err) { fail('Não foi possível carregar o histórico: ' + err.message); return; }
+    $('notas').replaceChildren(...h.notes.map((n) => noteItem(n, true)));
+    $('geral-notas').replaceChildren(...h.notes.slice(0, 5).map((n) => noteItem(n, false)));
+    const dias = $('dias'); dias.replaceChildren();
+    for (const d of h.days) {
+      const tr = document.createElement('tr');
+      tr.append(td(new Date(d.day + 'T12:00').toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })),
+        td(d.signups), td(d.people_active), td(d.workouts), td(d.activities), td(d.emails), td(d.subscriptions, d.subscriptions ? 'ok' : ''), td(d.courtesy));
+      dias.append(tr);
+    }
+    const ev = $('eventos'); ev.replaceChildren();
+    for (const e of h.events) {
+      const [label, cor] = EVENT[e.kind] || [e.kind, ''];
+      const tr = document.createElement('tr');
+      tr.append(td(fmtDate(e.at)), tdNode(tag(label, cor)), td(e.email), td(e.detail));
+      ev.append(tr);
+    }
+    $('sem-eventos').hidden = h.events.length > 0;
+    const ac = $('acoes'); ac.replaceChildren();
+    for (const a of h.actions) {
+      const tr = document.createElement('tr');
+      tr.append(td(fmtDate(a.at)), td(a.by), td(ACTION[a.action] || a.action), td(a.detail));
+      ac.append(tr);
+    }
+    $('sem-acoes').hidden = h.actions.length > 0;
+  }
+
+  async function addNote() {
+    const body = $('nota-texto').value.trim();
+    if (!body) return;
+    $('btn-nota').disabled = true;
+    try { await api('/rest/v1/rpc/admin_note_add', { method: 'POST', body: { p_body: body } }); $('nota-texto').value = ''; await loadHistory(); }
+    catch (e) { fail('Não deu certo: ' + e.message); }
+    finally { $('btn-nota').disabled = false; }
+  }
+  $('btn-nota').addEventListener('click', addNote);
 
   $('btn-entrar').addEventListener('click', signIn);
   $('senha').addEventListener('keydown', (e) => { if (e.key === 'Enter') signIn(); });

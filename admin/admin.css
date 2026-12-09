@@ -40,3 +40,23 @@ button.mini:hover { border-color: var(--orange); }
 button.mini.perigo { color: var(--danger); border-color: rgba(255, 107, 107, .4); }
 button.mini:disabled { opacity: .5; cursor: default; }
 h2.sub { margin-top: 20px; }
+main:has(#painel:not([hidden])) { max-width: 1280px; }
+.abas { display: flex; gap: 6px; overflow-x: auto; border-bottom: 1px solid var(--line); margin-bottom: 20px; scrollbar-width: thin; }
+.abas button { margin: 0; padding: 10px 14px; background: transparent; color: var(--muted); border: 0; border-bottom: 3px solid transparent; border-radius: 0; font-weight: 700; white-space: nowrap; }
+.abas button:hover { color: var(--text); }
+.abas button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--orange); }
+.abas .conta { display: inline-block; min-width: 20px; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: var(--line); color: var(--text); font-size: .75rem; text-align: center; }
+h2.grupo { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; margin: 4px 0 10px; }
+.kpi small { display: block; color: var(--muted); font-size: .75rem; margin-top: 2px; }
+textarea { display: block; width: 100%; margin-top: 6px; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--black); color: var(--text); font: inherit; resize: vertical; }
+textarea:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+label.filtro { max-width: 360px; margin: 0 0 12px; }
+.notas { list-style: none; margin: 16px 0 0; padding: 0; }
+.notas li { border-left: 3px solid var(--orange); padding: 8px 12px; margin-bottom: 10px; background: var(--black); border-radius: 0 10px 10px 0; }
+.notas li p { margin: 0 0 4px; white-space: pre-wrap; }
+.notas li .meta { display: flex; gap: 10px; align-items: center; color: var(--muted); font-size: .8rem; }
+.etiqueta { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .75rem; font-weight: 700; background: var(--line); }
+.etiqueta.verde { background: rgba(65, 238, 146, .15); color: var(--green); }
+.etiqueta.laranja { background: rgba(255, 138, 61, .15); color: var(--orange); }
+.etiqueta.vermelha { background: rgba(255, 107, 107, .15); color: var(--danger); }
+#cortesia-resultado:empty { display: none; }
