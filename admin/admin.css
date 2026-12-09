@@ -35,3 +35,8 @@ th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--lin
 th { color: var(--muted); font-weight: 600; }
 td.ok { color: var(--green); font-weight: 700; }
 td.alerta { color: var(--danger); font-weight: 700; }
+button.mini { margin: 0 6px 0 0; padding: 6px 10px; font-size: .8rem; border-radius: 8px; background: transparent; color: var(--text); border: 1px solid var(--line); font-weight: 700; }
+button.mini:hover { border-color: var(--orange); }
+button.mini.perigo { color: var(--danger); border-color: rgba(255, 107, 107, .4); }
+button.mini:disabled { opacity: .5; cursor: default; }
+h2.sub { margin-top: 20px; }

@@ -68,6 +68,23 @@
       </table></div>
       <p class="muted small" id="sem-assinaturas" hidden>Ninguém assinou ou começou o teste grátis ainda.</p>
     </div>
+    <div class="card" id="emails">
+      <h2>E-mails do período grátis</h2>
+      <p class="muted small">Quem vai receber no próximo envio (todo dia às 10h). Cada pessoa recebe no máximo um e-mail por dia. &quot;Pular este e-mail&quot; tira só essa mensagem; &quot;Não enviar nenhum&quot; tira a pessoa de todos os e-mails (dá para desfazer abaixo).</p>
+      <p class="erro" id="emails-erro" hidden></p>
+      <div class="kpis" id="emails-kpis"></div>
+      <p class="small" id="emails-resumo"></p>
+      <div class="scroll"><table>
+        <thead><tr><th>Nome</th><th>E-mail</th><th>Mensagem</th><th>Grátis até</th><th>Ações</th></tr></thead>
+        <tbody id="emails-fila"></tbody>
+      </table></div>
+      <h2 class="sub">Não recebem e-mails</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Nome</th><th>E-mail</th><th>Motivo</th><th>Desde</th><th>Ações</th></tr></thead>
+        <tbody id="emails-bloqueados"></tbody>
+      </table></div>
+      <p class="muted small" id="sem-bloqueados" hidden>Ninguém bloqueado.</p>
+    </div>
     <div class="card">
       <h2>Cadastrou e não treinou</h2>
       <p class="muted small">Quem criou conta nos últimos 30 dias e ainda não registrou treino, corrida, água ou refeição. Em vermelho: 2 dias ou mais sem começar. Último acesso = última vez que abriu o app ou entrou.</p>

@@ -197,6 +197,54 @@
     }
     $('atualizado').textContent = 'Atualizado em ' + fmtDate(o.generated_at);
     show('painel');
+    await loadEmails();
+  }
+
+  // E-mails do período grátis: fila do próximo envio, pular um e-mail, bloquear ou desbloquear a pessoa.
+  const STEP = { 'boas-vindas': 'Boas-vindas', 'primeiro-treino': 'Primeiro treino', 'faltam-2': 'Faltam 2 dias', terminou: 'Grátis terminou' };
+  const btn = (label, onClick, cls) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mini' + (cls ? ' ' + cls : ''); b.textContent = label;
+    b.addEventListener('click', async () => {
+      b.disabled = true;
+      try { await onClick(); await loadEmails(); } catch (e) { fail('Não deu certo: ' + e.message); b.disabled = false; }
+    });
+    return b;
+  };
+  const act = (id, action, step) => api('/rest/v1/rpc/admin_email_action', { method: 'POST', body: { p_user: id, p_action: action, p_step: step || null } });
+
+  async function loadEmails() {
+    let e;
+    try { e = await api('/rest/v1/rpc/admin_emails', { method: 'POST', body: {} }); } catch (err) { $('emails-erro').textContent = 'Não foi possível carregar os e-mails: ' + err.message; $('emails-erro').hidden = false; return; }
+    $('emails-erro').hidden = true;
+    const box = $('emails-kpis'); box.replaceChildren();
+    const counts = {};
+    for (const q of e.queue) counts[q.step] = (counts[q.step] || 0) + 1;
+    const kpis = [['No próximo envio', e.queue.length], ['Enviados em 7 dias', Object.values(e.sent_7d).reduce((a, b) => a + b, 0)], ['Enviados no total', e.sent_total], ['Não recebem', e.blocked.length]];
+    for (const [label, value] of kpis) {
+      const d = document.createElement('div'); d.className = 'kpi';
+      const v = document.createElement('b'); v.textContent = String(value);
+      const l = document.createElement('span'); l.textContent = label;
+      d.append(v, l); box.append(d);
+    }
+    $('emails-resumo').textContent = Object.keys(STEP).filter((k) => counts[k]).map((k) => STEP[k] + ': ' + counts[k]).join(' · ') || 'Ninguém na fila agora.';
+    const fila = $('emails-fila'); fila.replaceChildren();
+    for (const q of e.queue) {
+      const tr = document.createElement('tr');
+      const acoes = document.createElement('td');
+      acoes.append(btn('Pular este e-mail', () => act(q.id, 'skip', q.step)), btn('Não enviar nenhum', () => act(q.id, 'block'), 'perigo'));
+      tr.append(td(q.name), td(q.email), td(STEP[q.step] || q.step), td(q.ends_at ? fmtDay(q.ends_at) : '—'), acoes);
+      fila.append(tr);
+    }
+    const bloq = $('emails-bloqueados'); bloq.replaceChildren();
+    for (const b of e.blocked) {
+      const tr = document.createElement('tr');
+      const acoes = document.createElement('td');
+      if (b.source === 'painel') acoes.append(btn('Voltar a enviar', () => act(b.id, 'unblock')));
+      else acoes.textContent = 'Saiu pelo link (só volta se pedir)';
+      tr.append(td(b.name), td(b.email), td(b.source === 'painel' ? 'Bloqueado no painel' : 'Pediu para sair'), td(fmtDate(b.at)), acoes);
+      bloq.append(tr);
+    }
+    $('sem-bloqueados').hidden = e.blocked.length > 0;
   }
 
   $('btn-entrar').addEventListener('click', signIn);
