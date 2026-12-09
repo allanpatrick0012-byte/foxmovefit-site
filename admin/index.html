@@ -51,7 +51,16 @@
     </div>
     <div class="kpis" id="kpis"></div>
     <div class="card">
-      <h2>Teste grátis e assinaturas</h2>
+      <h2>Premium grátis (7 dias desde o cadastro)</h2>
+      <p class="muted small">Quem ainda não assinou e está nos 7 dias grátis, primeiro quem acaba antes (em vermelho: 2 dias ou menos). Contas com mais de 7 dias ganham 3 dias de aviso contados da primeira vez que abrirem a versão nova do app.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Cadastro em</th><th>Nome</th><th>E-mail</th><th>Falta</th><th>Termina em</th><th>Último acesso</th><th>Última atividade</th></tr></thead>
+        <tbody id="gratis"></tbody>
+      </table></div>
+      <p class="muted small" id="sem-gratis" hidden>Ninguém no período grátis agora.</p>
+    </div>
+    <div class="card">
+      <h2>Assinaturas da Play</h2>
       <p class="muted small">Primeiro quem está no teste grátis (com quantos dias faltam para a 1ª cobrança), depois quem assina e por último quem cancelou. Compras com cartão de teste aparecem marcadas e não entram nas contagens.</p>
       <div class="scroll"><table>
         <thead><tr><th>Nome</th><th>E-mail</th><th>Situação</th><th>Plano</th><th>Dia</th><th>1ª cobrança / renova em</th><th>Renovação</th><th>Última atividade</th></tr></thead>

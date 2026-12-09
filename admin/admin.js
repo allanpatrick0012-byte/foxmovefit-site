@@ -130,7 +130,9 @@
       ['Usuários', t.users], ['Novos hoje', t.new_today], ['Novos em 7 dias', t.new_7d], ['Novos em 30 dias', t.new_30d],
       ['Entraram em 7 dias', t.opened_7d], ['Treinaram em 7 dias', t.active_7d],
       ['Cadastrou e não treinou (30 dias)', t.no_workout_30d], ['Fizeram o questionário', t.onboarding_done],
-      ['Assinantes ativos', t.subscribers], ['Em teste grátis', t.trials], ['Teste acaba em até 2 dias', t.trials_ending_2d],
+      ['No Premium grátis (7 dias)', t.free_active], ['Grátis acaba em até 2 dias', t.free_ending_2d],
+      ['Ganham 3 dias ao atualizar', t.free_pending], ['Grátis terminou, sem assinar', t.free_ended],
+      ['Assinantes ativos', t.subscribers], ['Teste grátis na Play', t.trials],
       ['Receita mensal estimada', brl(t.mrr_cents)], ['Vagas do lançamento', t.launch_remaining ?? 'encerrada'],
       ['Cancelados ou vencidos', t.canceled_or_expired],
     ];
@@ -166,6 +168,16 @@
       subs.append(tr);
     }
     $('sem-assinaturas').hidden = (o.subscriptions || []).length > 0;
+    const gratis = $('gratis'); gratis.replaceChildren();
+    for (const x of o.free_period || []) {
+      const tr = document.createElement('tr');
+      const falta = x.pending ? 'Ganha 3 dias ao abrir a versão nova'
+        : x.days_left === 0 ? 'Último dia' : x.days_left === 1 ? '1 dia' : x.days_left + ' dias';
+      tr.append(td(fmtDate(x.created_at)), td(x.name), td(x.email), td(falta, !x.pending && x.days_left <= 2 ? 'alerta' : ''),
+        td(x.pending ? '—' : fmtDay(x.ends_at)), td(fmtDate(x.last_seen)), td(fmtDate(x.last_activity)));
+      gratis.append(tr);
+    }
+    $('sem-gratis').hidden = (o.free_period || []).length > 0;
     const parados = $('parados'); parados.replaceChildren();
     for (const u of o.no_workout || []) {
       const tr = document.createElement('tr');
