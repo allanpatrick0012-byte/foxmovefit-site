@@ -243,7 +243,7 @@
     $('atualizado').textContent = 'Atualizado em ' + fmtDate(o.generated_at);
     show('painel');
     openTab(location.hash.slice(1));
-    await Promise.all([loadEmails(), loadCourtesy(), loadHistory(), loadChallenges()]);
+    await Promise.all([loadEmails(), loadCourtesy(), loadHistory(), loadChallenges(), loadInvites()]);
   }
 
   // E-mails do período grátis: fila do próximo envio, pular um e-mail, bloquear ou desbloquear a pessoa.
@@ -337,6 +337,20 @@
     } finally { $('btn-cortesia').disabled = false; }
   }
   $('btn-cortesia').addEventListener('click', addCourtesy);
+
+  // Convites de amigos: totais e os últimos usados (e-mails mascarados no servidor).
+  async function loadInvites() {
+    let r;
+    try { r = await api('/rest/v1/rpc/admin_invites', { method: 'POST', body: {} }); } catch { return; }
+    kpiBox('kpis-convites', [['Convites usados', r.total], ['Premiaram quem convidou', r.rewarded], ['Pessoas com código', r.codes]]);
+    const body = $('convites-lista'); body.replaceChildren();
+    for (const c of r.recent) {
+      const tr = document.createElement('tr');
+      tr.append(td(fmtDate(c.at)), td(c.inviter), td(c.invitee), td(c.rewarded ? '+7 dias' : 'limite de 5 atingido', c.rewarded ? 'ok' : ''));
+      body.append(tr);
+    }
+    $('sem-convites').hidden = r.recent.length > 0;
+  }
 
   // Desafios do mês: lista com participantes e formulário para criar ou alterar.
   const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
