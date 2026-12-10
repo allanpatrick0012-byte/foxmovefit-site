@@ -55,6 +55,7 @@
       <button role="tab" data-aba="assinaturas">Assinaturas</button>
       <button role="tab" data-aba="gratis">Premium grátis</button>
       <button role="tab" data-aba="cortesia">Cortesia</button>
+      <button role="tab" data-aba="desafios">Desafios</button>
       <button role="tab" data-aba="emails">E-mails</button>
       <button role="tab" data-aba="historico">Histórico</button>
     </nav>
@@ -140,6 +141,29 @@
           <tbody id="cortesia-lista"></tbody>
         </table></div>
         <p class="muted small" id="sem-cortesia" hidden>Nenhum e-mail com cortesia ainda.</p>
+      </div>
+    </div>
+
+    <div class="aba" data-aba="desafios" role="tabpanel" hidden>
+      <div class="card">
+        <h2>Criar ou alterar o desafio de um mês</h2>
+        <p class="muted small">Um desafio por mês, com meta de minutos de movimento (treinos do app, musculação, corridas e caminhadas). Aparece na tela inicial do app no mês escolhido; quem bate a meta ganha um selo. Salvar um mês que já tem desafio altera o texto e a meta.</p>
+        <div class="linha">
+          <label>Mês <input id="desafio-mes" type="month"></label>
+          <label>Meta (minutos) <input id="desafio-meta" type="number" min="30" max="6000" step="10" value="300"></label>
+        </div>
+        <label>Título <input id="desafio-titulo" maxlength="80" placeholder="300 minutos de movimento"></label>
+        <label>Descrição (opcional) <input id="desafio-desc" maxlength="200" placeholder="Treinos do app, musculação, corridas e caminhadas contam."></label>
+        <button id="btn-desafio">Salvar desafio</button>
+        <p class="small" id="desafio-resultado" role="status"></p>
+      </div>
+      <div class="card">
+        <h2>Desafios</h2>
+        <div class="scroll"><table>
+          <thead><tr><th>Mês</th><th>Título</th><th>Meta</th><th>Participantes</th><th>Concluíram</th><th>Ações</th></tr></thead>
+          <tbody id="desafios-lista"></tbody>
+        </table></div>
+        <p class="muted small" id="sem-desafios" hidden>Nenhum desafio criado ainda.</p>
       </div>
     </div>
 

@@ -243,7 +243,7 @@
     $('atualizado').textContent = 'Atualizado em ' + fmtDate(o.generated_at);
     show('painel');
     openTab(location.hash.slice(1));
-    await Promise.all([loadEmails(), loadCourtesy(), loadHistory()]);
+    await Promise.all([loadEmails(), loadCourtesy(), loadHistory(), loadChallenges()]);
   }
 
   // E-mails do período grátis: fila do próximo envio, pular um e-mail, bloquear ou desbloquear a pessoa.
@@ -338,9 +338,56 @@
   }
   $('btn-cortesia').addEventListener('click', addCourtesy);
 
+  // Desafios do mês: lista com participantes e formulário para criar ou alterar.
+  const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  const monthLabel = (iso) => { const [y, m] = iso.split('-').map(Number); return MONTHS[m - 1] + ' de ' + y; };
+  async function loadChallenges() {
+    let l;
+    try { l = await api('/rest/v1/rpc/admin_challenges', { method: 'POST', body: {} }); } catch (err) { $('desafio-resultado').textContent = 'Não foi possível carregar os desafios: ' + err.message; return; }
+    const now = new Date(), cur = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    const body = $('desafios-lista'); body.replaceChildren();
+    for (const c of l) {
+      const ym = c.month.slice(0, 7);
+      const tr = document.createElement('tr');
+      const acoes = document.createElement('td');
+      if (ym >= cur) {
+        const e = document.createElement('button'); e.type = 'button'; e.className = 'mini'; e.textContent = 'Editar';
+        e.addEventListener('click', () => {
+          $('desafio-mes').value = ym; $('desafio-meta').value = c.goal_minutes; $('desafio-titulo').value = c.title; $('desafio-desc').value = c.description || '';
+          $('desafio-titulo').focus();
+        });
+        acoes.append(e);
+      }
+      tr.append(tdNode(document.createTextNode(monthLabel(c.month) + ' '), ym === cur ? tag('Agora', 'verde') : ym > cur ? tag('Próximo', 'laranja') : tag('Encerrado')),
+        td(c.title), td(c.goal_minutes + ' min'), td(c.participants), td(c.completed, c.completed ? 'ok' : ''), acoes);
+      body.append(tr);
+    }
+    $('sem-desafios').hidden = l.length > 0;
+    if (!$('desafio-mes').value) {
+      const next = l.some((c) => c.month.slice(0, 7) === cur) ? new Date(now.getFullYear(), now.getMonth() + 1, 1) : now;
+      $('desafio-mes').value = next.getFullYear() + '-' + String(next.getMonth() + 1).padStart(2, '0');
+    }
+  }
+  async function saveChallenge() {
+    const out = $('desafio-resultado');
+    const month = $('desafio-mes').value, goal = parseInt($('desafio-meta').value, 10), title = $('desafio-titulo').value.trim();
+    if (!month) { out.textContent = 'Escolha o mês.'; return; }
+    if (title.length < 3) { out.textContent = 'Escreva um título.'; return; }
+    if (!(goal >= 30 && goal <= 6000)) { out.textContent = 'A meta vai de 30 a 6000 minutos.'; return; }
+    $('btn-desafio').disabled = true;
+    try {
+      await api('/rest/v1/rpc/admin_challenge_save', { method: 'POST', body: { p_month: month + '-01', p_title: title, p_description: $('desafio-desc').value, p_goal: goal } });
+      out.textContent = 'Desafio de ' + monthLabel(month + '-01') + ' salvo.';
+      await Promise.all([loadChallenges(), loadHistory()]);
+    } catch (e) {
+      out.textContent = /passou/.test(e.message) ? 'Esse mês já passou.' : 'Não deu certo: ' + e.message;
+    } finally { $('btn-desafio').disabled = false; }
+  }
+  $('btn-desafio').addEventListener('click', saveChallenge);
+
   // Histórico: decisões anotadas, resumo por dia, acontecimentos no app e ações no painel.
   const ACTION = {
-    cortesia_add: 'Liberou cortesia', cortesia_remove: 'Removeu cortesia', nota_add: 'Registrou decisão', nota_delete: 'Apagou decisão',
+    cortesia_add: 'Liberou cortesia', desafio_save: 'Salvou desafio do mês', cortesia_remove: 'Removeu cortesia', nota_add: 'Registrou decisão', nota_delete: 'Apagou decisão',
     email_skip: 'Pulou um e-mail', email_block: 'Bloqueou e-mails de alguém', email_unblock: 'Voltou a enviar e-mails',
   };
   const EVENT = {
