@@ -60,3 +60,5 @@ label.filtro { max-width: 360px; margin: 0 0 12px; }
 .etiqueta.laranja { background: rgba(255, 138, 61, .15); color: var(--orange); }
 .etiqueta.vermelha { background: rgba(255, 107, 107, .15); color: var(--danger); }
 #cortesia-resultado:empty { display: none; }
+.linha { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0 16px; }
+#desafio-resultado:empty { display: none; }
