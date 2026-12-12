@@ -243,7 +243,68 @@
     $('atualizado').textContent = 'Atualizado em ' + fmtDate(o.generated_at);
     show('painel');
     openTab(location.hash.slice(1));
-    await Promise.all([loadEmails(), loadCourtesy(), loadHistory(), loadChallenges(), loadInvites()]);
+    await Promise.all([loadEmails(), loadCourtesy(), loadHistory(), loadChallenges(), loadInvites(), loadFunnel()]);
+  }
+
+  // Somente totais por conta. Uma falha nesta consulta não bloqueia as demais abas.
+  let funnelRequest = 0;
+  async function loadFunnel() {
+    const request = ++funnelRequest;
+    const session = token;
+    const status = $('funil-status');
+    $('funil-dados').hidden = true;
+    status.textContent = 'Carregando indicadores…';
+    try {
+      const f = await api('/rest/v1/rpc/admin_funnel', { method: 'POST', body: {} });
+      if (request !== funnelRequest || session !== token) return;
+      const count = (key) => {
+        if (!Number.isSafeInteger(f[key]) || f[key] < 0) throw new Error('Indicador inválido');
+        return f[key];
+      };
+      if (typeof f.paywall !== 'boolean') throw new Error('Configuração indisponível');
+      const accounts = count('accounts');
+      const paid = count('paid');
+      const rate = (n, total) => total ? (n / total).toLocaleString('pt-BR', { style: 'percent', maximumFractionDigits: 1 }) : '—';
+      kpiBox('funil-contas', [
+        ['Contas confirmadas', accounts],
+        ['Fim do grátis sem assinatura ativa', count('free_ended'), 'Já considera prorrogações'],
+        ['Assinaturas Play vigentes', paid, 'Ativas ou em tolerância, sem teste ou cortesia'],
+        ['Parcela com assinatura vigente', rate(paid, accounts), 'Sobre todas as contas do período'],
+      ]);
+      kpiBox('funil-uso', [
+        ['Abriram o app', count('app_opened')],
+        ['Iniciaram treino', count('session_started')],
+        ['Concluíram treino', count('session_completed')],
+        ['Viram a tela Premium', count('paywall_view')],
+        ['Carregaram planos', count('plans_loaded')],
+        ['Tocaram em assinar', count('subscribe_tap')],
+        ['Abriram o pagamento', count('checkout_opened')],
+      ]);
+      kpiBox('funil-falhas', [
+        ['Sem plano disponível', count('plans_unavailable')],
+        ['Erro ao buscar planos', count('plans_error')],
+        ['Oferta não confirmada', count('offer_error')],
+        ['Erro ao abrir pagamento', count('billing_launch_error')],
+        ['Pagamento pendente', count('payment_pending')],
+        ['Cancelaram a compra', count('payment_canceled')],
+        ['Erro de pagamento', count('payment_error')],
+        ['Erro de validação da compra', count('verification_error')],
+        ['Erro de restauração', count('restore_error')],
+      ]);
+      kpiBox('funil-retorno', [1, 3, 7].map((d) => {
+        const opened = count('d' + d), eligible = count('eligible' + d);
+        if (opened > eligible || eligible > accounts) throw new Error('Retorno inválido');
+        return ['Retorno no dia ' + d, rate(opened, eligible), eligible ? opened + ' de ' + eligible + ' contas' : 'Sem contas elegíveis'];
+      }));
+      status.replaceChildren(tag(f.paywall ? 'Cobrança habilitada' : 'Cobrança desabilitada', f.paywall ? 'verde' : 'vermelha'),
+        f.paywall ? ' A disponibilidade dos planos também depende do Google Play.' : ' O app libera o Premium e desativa o botão de assinatura.');
+      $('funil-dados').hidden = false;
+    } catch (err) {
+      if (request !== funnelRequest || session !== token) return;
+      status.textContent = err.status === 404
+        ? 'O relatório de conversão ainda não está disponível no servidor.'
+        : 'Não foi possível consultar a conversão. Tente novamente em Atualizar.';
+    }
   }
 
   // E-mails do período grátis: fila do próximo envio, pular um e-mail, bloquear ou desbloquear a pessoa.

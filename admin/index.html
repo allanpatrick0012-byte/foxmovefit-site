@@ -51,6 +51,7 @@
     </div>
     <nav class="abas" role="tablist" aria-label="Seções do painel">
       <button role="tab" data-aba="geral">Visão geral</button>
+      <button role="tab" data-aba="conversao">Conversão</button>
       <button role="tab" data-aba="usuarios">Usuários</button>
       <button role="tab" data-aba="assinaturas">Assinaturas</button>
       <button role="tab" data-aba="gratis">Premium grátis</button>
@@ -83,6 +84,23 @@
         <h2>Últimas decisões</h2>
         <p class="muted small">As anotações mais recentes da aba Histórico.</p>
         <ul class="notas" id="geral-notas"></ul>
+      </div>
+    </div>
+
+    <div class="aba" data-aba="conversao" role="tabpanel" hidden>
+      <h2>Contas confirmadas nos últimos 30 dias</h2>
+      <p class="muted small">A data de confirmação segue o horário de São Paulo. Excluímos administradores e contas com compras de teste.</p>
+      <p class="small" id="funil-status" role="status">Carregando indicadores…</p>
+      <div id="funil-dados" hidden>
+        <div class="kpis" id="funil-contas"></div>
+        <h2 class="grupo">Do primeiro acesso à compra</h2>
+        <p class="muted small">O app registra as ações abaixo a partir da atualização que inclui essa medição. Cada conta aparece uma vez por indicador, mesmo com várias tentativas. As etapas podem ocorrer em qualquer ordem.</p>
+        <div class="kpis" id="funil-uso"></div>
+        <h2 class="grupo">Pendências e falhas</h2>
+        <div class="kpis" id="funil-falhas"></div>
+        <h2 class="grupo">Retorno ao app</h2>
+        <p class="muted small">Para cada dia após a confirmação, a taxa compara quem abriu o app naquele dia com todas as contas que já completaram esse dia. Versões antigas do app podem deixar retornos sem registro.</p>
+        <div class="kpis" id="funil-retorno"></div>
       </div>
     </div>
 
