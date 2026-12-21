@@ -87,7 +87,8 @@ em { font-style: italic; }
 .hero-txt { min-height: min(86vh, 720px); display: flex; flex-direction: column; justify-content: center; padding: 56px 0 44px; }
 .hero-txt > * { max-width: 560px; }
 .hero .eyebrow { color: var(--orange); }
-.hero h1 { font-size: clamp(2.6rem, 5.4vw, 4.6rem); line-height: 1.02; }
+.hero h1 { font-size: clamp(2.6rem, 5vw, 4rem); line-height: 1.04; }
+.hero-txt > h1 { max-width: 600px; }
 .hero h1 em { color: var(--orange); }
 .hero .lead { font-size: 1.15rem; color: var(--on-dark-2); margin-top: 18px; max-width: 46ch; }
 .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
