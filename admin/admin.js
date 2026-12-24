@@ -518,7 +518,7 @@
     for (const p of reports) {
       const solve = (label, action) => confirmBtn(label, 'Confirmar', () => rpc('admin_race_report_resolve', { p_id: p.id, p_action: action }), reload);
       const tr = document.createElement('tr');
-      tr.append(td(fmtDate(p.at)), td(p.name), td(p.race), td(REASON[p.reason] || p.reason), tdNode(solve('Nada errado', 'ok'), solve('Tirar o nome', 'hide'), solve('Impedir', 'ban')));
+      tr.append(td(fmtDate(p.at)), td(p.name), td(p.race || 'Ranking'), td(REASON[p.reason] || p.reason), tdNode(solve('Nada errado', 'ok'), solve('Tirar o nome', 'hide'), solve('Impedir', 'ban')));
       den.append(tr);
     }
     $('sem-denuncias').hidden = reports.length > 0;
