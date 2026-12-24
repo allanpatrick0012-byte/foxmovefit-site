@@ -485,3 +485,21 @@ em { font-style: italic; }
 section[id] { scroll-margin-top: 72px; }
 .faq details p + p { padding-top: 0; }
 .fine.center a { color: var(--orange-ink); font-weight: 600; }
+
+/* ---------- Página de uma ação só (parar de receber e-mails) ---------- */
+.curta { display: flex; flex-direction: column; min-height: 100vh; }
+.curta .junto { white-space: nowrap; }
+.uma-acao { flex: 1; display: grid; place-items: center; padding: 36px 16px 48px; background: var(--cream); }
+.cartao { width: min(500px, 100%); padding: 36px 32px 32px; text-align: center; background: var(--warm); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.cartao .raposa { width: 104px; height: 104px; margin: 0 auto 16px; border-radius: 50%; object-fit: cover; }
+.cartao h1 { margin-bottom: 14px; font-size: clamp(1.7rem, 6vw, 2.1rem); text-wrap: balance; }
+.cartao h1:focus { outline: none; }
+.cartao p { margin-bottom: 14px; color: var(--ink-2); }
+.cartao a { color: var(--orange-ink); font-weight: 600; overflow-wrap: anywhere; }
+.cartao .btn { width: 100%; margin: 8px 0 20px; font-family: inherit; }
+.cartao .btn:disabled { opacity: .65; cursor: default; transform: none; }
+.cartao .falha { margin-bottom: 6px; color: var(--orange-ink); font-weight: 600; }
+.cartao .nota { margin: 0; padding-top: 18px; border-top: 1px solid var(--line); font-size: .92rem; }
+.curta .foot { padding: 0 0 24px; }
+.curta .foot .legal { margin-top: 0; border-top: 0; }
+@media (max-width: 380px) { .cartao { padding-inline: 20px; } }
