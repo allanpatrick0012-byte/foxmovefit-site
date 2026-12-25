@@ -57,6 +57,7 @@
       <button role="tab" data-aba="gratis">Premium grátis</button>
       <button role="tab" data-aba="cortesia">Cortesia</button>
       <button role="tab" data-aba="desafios">Desafios</button>
+      <button role="tab" data-aba="corridas">Corridas</button>
       <button role="tab" data-aba="emails">E-mails</button>
       <button role="tab" data-aba="historico">Histórico</button>
     </nav>
@@ -192,6 +193,51 @@
           <tbody id="desafios-lista"></tbody>
         </table></div>
         <p class="muted small" id="sem-desafios" hidden>Nenhum desafio criado ainda.</p>
+      </div>
+    </div>
+
+    <div class="aba" data-aba="corridas" role="tabpanel" hidden>
+      <div class="card">
+        <h2 id="prova-form-titulo">Nova prova</h2>
+        <p class="muted small">Só provas com página oficial. A prova entra como rascunho e só aparece no app depois de publicada. Sem parceria, use apenas as informações públicas do evento.</p>
+        <div class="linha">
+          <label>Nome da prova <input id="prova-nome" maxlength="80"></label>
+          <label>Quem organiza <input id="prova-org" maxlength="80"></label>
+        </div>
+        <div class="linha">
+          <label>Data <input id="prova-data" type="date"></label>
+          <label>Largada (opcional) <input id="prova-hora" type="time"></label>
+          <label>Cidade <input id="prova-cidade" maxlength="60"></label>
+          <label>Estado <select id="prova-uf"><option value="">Escolha</option><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option></select></label>
+        </div>
+        <div class="linha">
+          <label>Distâncias em km, separadas por espaço <input id="prova-dist" placeholder="5 10 21,1 caminhada"></label>
+          <label>Site de inscrição <input id="prova-link" type="url" maxlength="300" placeholder="https://"></label>
+        </div>
+        <div class="linha">
+          <label>Código do parceiro (opcional) <input id="prova-parceiro" maxlength="12"></label>
+          <label>Aviso na página da prova (opcional) <input id="prova-aviso" maxlength="200"></label>
+        </div>
+        <button id="btn-prova">Salvar prova</button>
+        <button id="btn-prova-nova" class="ghost" hidden>Parar de editar</button>
+        <p class="small" id="prova-resultado" role="status"></p>
+      </div>
+      <div class="card">
+        <h2>Provas</h2>
+        <div class="scroll"><table>
+          <thead><tr><th>Data</th><th>Prova</th><th>Cidade</th><th>Distâncias</th><th>Situação</th><th>Vão</th><th>Com nome</th><th>Parceiro</th><th>Ações</th></tr></thead>
+          <tbody id="provas-lista"></tbody>
+        </table></div>
+        <p class="muted small" id="sem-provas" hidden>Nenhuma prova cadastrada ainda.</p>
+      </div>
+      <div class="card">
+        <h2>Denúncias de nomes</h2>
+        <p class="muted small">Vêm das provas e do ranking de medalhas. "Tirar o nome" apaga o nome da pessoa nos dois lugares. "Impedir" também não deixa mostrar de novo. Nas provas, ela continua na contagem.</p>
+        <div class="scroll"><table>
+          <thead><tr><th>Quando</th><th>Nome</th><th>Onde</th><th>Motivo</th><th>Ações</th></tr></thead>
+          <tbody id="provas-denuncias"></tbody>
+        </table></div>
+        <p class="muted small" id="sem-denuncias" hidden>Nenhuma denúncia aberta.</p>
       </div>
     </div>
 
