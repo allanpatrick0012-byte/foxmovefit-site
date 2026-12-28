@@ -243,7 +243,7 @@
     $('atualizado').textContent = 'Atualizado em ' + fmtDate(o.generated_at);
     show('painel');
     openTab(location.hash.slice(1));
-    await Promise.all([loadEmails(), loadCourtesy(), loadHistory(), loadChallenges(), loadInvites(), loadFunnel()]);
+    await Promise.all([loadEmails(), loadCourtesy(), loadHistory(), loadChallenges(), loadRaces(), loadInvites(), loadFunnel()]);
   }
 
   // Somente totais por conta. Uma falha nesta consulta não bloqueia as demais abas.
@@ -460,9 +460,98 @@
   }
   $('btn-desafio').addEventListener('click', saveChallenge);
 
+  // Corridas: provas da comunidade e denúncias de nomes. O texto vem do banco e entra sempre como texto, nunca como HTML.
+  const RACE_STATUS = { draft: ['Rascunho', ''], published: ['No app', 'verde'], cancelled: ['Cancelada', 'vermelha'] };
+  const REASON = { offensive: 'Nome ofensivo', impersonation: 'Se passando por outra pessoa', other: 'Outro' };
+  const RACE_FIELDS = { nome: 'name', org: 'organizer', data: 'race_date', hora: 'start_time', cidade: 'city', uf: 'uf', link: 'signup_url', parceiro: 'partner_code', aviso: 'notice' };
+  const kmLabel = (d) => (d === 'walk' ? 'caminhada' : d.replace('.', ',') + ' km');
+  const isoToday = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+  const brDay = (iso) => iso.split('-').reverse().join('/');
+  const rpc = (name, body) => api('/rest/v1/rpc/' + name, { method: 'POST', body: body || {} });
+  let raceId = null, raceTwice = '';
+
+  // "5 10 21,1 caminhada" vira ['5', '10', '21.1', 'walk']; null se algo não for distância.
+  function parseDistances(text) {
+    const items = text.toLowerCase().replace(/km/g, ' ').split(/;|,\s+|\s+/).filter(Boolean)
+      .map((d) => (d.startsWith('caminhada') ? 'walk' : d.replace(',', '.').replace(/\.0$/, '')));
+    return items.length && items.every((d) => /^([1-9]\d{0,2}(\.\d)?|walk)$/.test(d)) ? [...new Set(items)] : null;
+  }
+  function editRace(r) {
+    raceId = r ? r.id : null; raceTwice = '';
+    for (const [id, key] of Object.entries(RACE_FIELDS)) $('prova-' + id).value = (r && r[key]) || '';
+    $('prova-dist').value = r ? r.distances.map((d) => (d === 'walk' ? 'caminhada' : d.replace('.', ','))).join(' ') : '';
+    $('prova-form-titulo').textContent = r ? 'Editar: ' + r.name : 'Nova prova';
+    $('btn-prova-nova').hidden = !r;
+    $('btn-prova').textContent = 'Salvar prova';
+  }
+  async function loadRaces() {
+    let races, reports;
+    try { [races, reports] = await Promise.all([rpc('admin_races'), rpc('admin_race_reports')]); } catch (err) {
+      $('prova-resultado').textContent = err.status === 404 ? 'As corridas ainda não estão disponíveis no servidor.' : 'Não foi possível carregar as provas: ' + err.message;
+      return;
+    }
+    const reload = () => Promise.all([loadRaces(), loadHistory()]);
+    const body = $('provas-lista'); body.replaceChildren();
+    for (const r of races) {
+      const past = r.race_date < isoToday();
+      const acoes = document.createElement('td');
+      const status = (label, confirmLabel, next) => acoes.append(confirmBtn(label, confirmLabel, () => rpc('admin_race_status', { p_id: r.id, p_status: next }), reload));
+      if (!past) {
+        const e = document.createElement('button'); e.type = 'button'; e.className = 'mini'; e.textContent = 'Editar';
+        e.addEventListener('click', () => { editRace(r); $('prova-resultado').textContent = ''; $('prova-nome').focus(); });
+        acoes.append(e);
+        if (r.status === 'draft') status('Publicar', 'Confirmar: mostrar no app', 'published');
+        if (r.status === 'published' && !r.going) status('Esconder', 'Confirmar: tirar do app', 'draft');
+        if (r.status === 'published') status('Cancelar prova', 'Confirmar: prova cancelada', 'cancelled');
+        if (r.status === 'cancelled') status('Desfazer', 'Confirmar: não foi cancelada', 'published');
+      }
+      const nome = document.createElement(/^https:/.test(r.signup_url) ? 'a' : 'span');
+      nome.textContent = r.name;
+      if (nome.tagName === 'A') { nome.href = r.signup_url; nome.target = '_blank'; nome.rel = 'noopener noreferrer'; }
+      const tr = document.createElement('tr');
+      tr.append(td(brDay(r.race_date) + (r.start_time ? ' ' + r.start_time : '')), tdNode(nome), td(r.city + '/' + r.uf), td(r.distances.map(kmLabel).join(', ')),
+        tdNode(past ? tag('Já passou') : tag(...RACE_STATUS[r.status])), td(r.going), td(r.with_name), td(r.partner_code), acoes);
+      body.append(tr);
+    }
+    $('sem-provas').hidden = races.length > 0;
+    const den = $('provas-denuncias'); den.replaceChildren();
+    for (const p of reports) {
+      const solve = (label, action) => confirmBtn(label, 'Confirmar', () => rpc('admin_race_report_resolve', { p_id: p.id, p_action: action }), reload);
+      const tr = document.createElement('tr');
+      tr.append(td(fmtDate(p.at)), td(p.name), td(p.race || 'Ranking'), td(REASON[p.reason] || p.reason), tdNode(solve('Nada errado', 'ok'), solve('Tirar o nome', 'hide'), solve('Impedir', 'ban')));
+      den.append(tr);
+    }
+    $('sem-denuncias').hidden = reports.length > 0;
+    countTab('corridas', reports.length);
+  }
+  async function saveRace() {
+    const out = $('prova-resultado');
+    const data = {};
+    for (const [id, key] of Object.entries(RACE_FIELDS)) data[key] = $('prova-' + id).value.trim();
+    data.distances = parseDistances($('prova-dist').value);
+    const missing = data.name.length < 3 ? 'Escreva o nome da prova.' : data.organizer.length < 2 ? 'Escreva quem organiza.' : !data.race_date ? 'Escolha a data.'
+      : data.race_date < isoToday() ? 'Essa data já passou.' : data.city.length < 2 ? 'Escreva a cidade.' : !data.uf ? 'Escolha o estado.'
+      : !data.distances ? 'Confira as distâncias. Exemplo: 5 10 21,1 caminhada' : !/^https:\/\/\S+$/.test(data.signup_url) ? 'O site de inscrição precisa começar com https://' : '';
+    if (missing) { out.textContent = missing; return; }
+    // Prova repetida: o segundo clique, com o mesmo nome e data, salva assim mesmo.
+    const key = data.name + data.race_date;
+    $('btn-prova').disabled = true;
+    try {
+      await rpc('admin_race_save', { p_id: raceId, p_data: data, p_force: raceTwice === key });
+      out.textContent = data.name + (raceId ? ': alterações salvas.' : ': salva como rascunho. Confira na lista e publique.');
+      editRace(null);
+      await Promise.all([loadRaces(), loadHistory()]);
+    } catch (e) {
+      if (/duplicada/.test(e.message)) { raceTwice = key; $('btn-prova').textContent = 'Salvar mesmo assim'; }
+      out.textContent = /duplicada/.test(e.message) ? 'Já existe uma prova com esse nome nessa data. Confira a lista antes de salvar de novo.' : 'Não deu certo: ' + e.message;
+    } finally { $('btn-prova').disabled = false; }
+  }
+  $('btn-prova').addEventListener('click', saveRace);
+  $('btn-prova-nova').addEventListener('click', () => { editRace(null); $('prova-resultado').textContent = ''; });
+
   // Histórico: decisões anotadas, resumo por dia, acontecimentos no app e ações no painel.
   const ACTION = {
-    cortesia_add: 'Liberou cortesia', desafio_save: 'Salvou desafio do mês', cortesia_remove: 'Removeu cortesia', nota_add: 'Registrou decisão', nota_delete: 'Apagou decisão',
+    cortesia_add: 'Liberou cortesia', desafio_save: 'Salvou desafio do mês', prova_save: 'Salvou prova', prova_status: 'Mudou situação de prova', prova_denuncia: 'Resolveu denúncia de nome', cortesia_remove: 'Removeu cortesia', nota_add: 'Registrou decisão', nota_delete: 'Apagou decisão',
     email_skip: 'Pulou um e-mail', email_block: 'Bloqueou e-mails de alguém', email_unblock: 'Voltou a enviar e-mails',
   };
   const EVENT = {
