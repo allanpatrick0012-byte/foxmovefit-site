@@ -238,6 +238,7 @@
       parados.append(tr);
     }
     $('sem-parados').hidden = (o.no_workout || []).length > 0;
+    loadPayments();
     users = o.recent_users || [];
     renderUsers();
     $('atualizado').textContent = 'Atualizado em ' + fmtDate(o.generated_at);
@@ -398,6 +399,48 @@
     } finally { $('btn-cortesia').disabled = false; }
   }
   $('btn-cortesia').addEventListener('click', addCourtesy);
+
+  // Conferência diária: Google Play x banco. Só leitura.
+  const PAYMENT_ISSUES = {
+    paid_no_access: ['Pagou e está sem Premium', 'Urgente: liberar o acesso ou devolver o valor'],
+    access_not_paid: ['Tem Premium, mas o Google diz que acabou', 'Conferir no Google Play se a assinatura terminou'],
+    refund_with_access: ['Reembolsado e continua com Premium', 'Decidir se o acesso deve ser retirado'],
+    not_acknowledged: ['Compra sem confirmação', 'Urgente: em 3 dias o Google devolve o dinheiro'],
+    duplicate: ['Duas assinaturas ativas na mesma conta', 'Cancelar e devolver uma delas'],
+    no_owner: ['Pagamento sem conta no app', 'Procurar o pedido no Google Play: a conta pode ter sido excluída'],
+    date_mismatch: ['Data de vencimento diferente', 'Conferir a data no Google Play'],
+    plan_mismatch: ['Plano diferente', 'Conferir o plano no Google Play'],
+  };
+  async function loadPayments() {
+    let r;
+    try { r = await api('/rest/v1/rpc/admin_payment_check', { method: 'POST', body: {} }); } catch { return; }
+    const last = r.last;
+    const late = !r.last_ok_at || Date.now() - new Date(r.last_ok_at) > 26 * 3600e3;
+    const parts = [];
+    if (!last) parts.push('Ainda não houve nenhuma conferência.');
+    else {
+      if (last.error) parts.push('A última tentativa falhou (' + last.error + ').');
+      if (r.last_ok_at) parts.push('Última conferência: ' + fmtDate(r.last_ok_at) + '.');
+      if (late) parts.push('Está atrasada: os dados abaixo podem estar velhos.');
+      if (!last.error) parts.push(last.checked + (last.checked === 1 ? ' compra conferida.' : ' compras conferidas.'));
+      if (!last.error && last.failed) parts.push(last.failed + (last.failed === 1 ? ' não pôde' : ' não puderam') + ' ser conferida' + (last.failed === 1 ? '.' : 's.'));
+      if (!last.error && !late && !last.failed && !r.issues.length) parts.push('Nenhuma diferença.');
+    }
+    $('conferencia-status').textContent = parts.join(' ');
+    $('conferencia-status').style.color = late || (last && (last.error || last.failed)) ? 'var(--danger)' : '';
+    const body = $('conferencia-lista'); body.replaceChildren();
+    for (const i of r.issues) {
+      const [what, todo] = PAYMENT_ISSUES[i.kind] || [i.kind, ''];
+      const tr = document.createElement('tr');
+      tr.append(td(what + (i.test ? ' · cartão de teste' : ''), i.test ? '' : 'alerta'), td(i.email), td(fmtDate(i.opened_at)), td(i.test ? 'Nada: é compra de teste' : todo));
+      body.append(tr);
+    }
+    $('conferencia-tabela').hidden = !r.issues.length;
+    $('conferencia-reembolsos').textContent = last && last.refunds_error
+      ? 'Não deu para ver os reembolsos (' + last.refunds_error + '): a conta de serviço pode estar sem a permissão de dados financeiros na Play.'
+      : 'Reembolsos em 30 dias: ' + r.refunds.length + (r.refunds.length ? ' (' + r.refunds.map((x) => (x.email || 'sem conta') + ', ' + fmtDay(x.at)).join('; ') + ')' : '') + '.';
+    $('conferencia').hidden = false;
+  }
 
   // Convites de amigos: totais e os últimos usados (e-mails mascarados no servidor).
   async function loadInvites() {
