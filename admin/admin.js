@@ -238,12 +238,13 @@
       parados.append(tr);
     }
     $('sem-parados').hidden = (o.no_workout || []).length > 0;
+    loadPayments();
     users = o.recent_users || [];
     renderUsers();
     $('atualizado').textContent = 'Atualizado em ' + fmtDate(o.generated_at);
     show('painel');
     openTab(location.hash.slice(1));
-    await Promise.all([loadEmails(), loadCourtesy(), loadHistory(), loadChallenges(), loadInvites(), loadFunnel(), loadPayments()]);
+    await Promise.all([loadEmails(), loadCourtesy(), loadHistory(), loadChallenges(), loadInvites(), loadFunnel()]);
   }
 
   // Somente totais por conta. Uma falha nesta consulta não bloqueia as demais abas.
