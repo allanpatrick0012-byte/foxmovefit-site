@@ -127,6 +127,16 @@
 
     <div class="aba" data-aba="assinaturas" role="tabpanel" hidden>
       <div class="kpis" id="kpis-assinaturas"></div>
+      <div class="card" id="conferencia" hidden>
+        <h2>Conferência dos pagamentos</h2>
+        <p class="muted small">Todo dia, às 8h, comparamos cada compra do Google Play com o que está no app. Aqui aparecem as diferenças. A conferência só aponta: nada é corrigido sozinho.</p>
+        <p class="small" id="conferencia-status" role="status"></p>
+        <div class="scroll" id="conferencia-tabela"><table>
+          <thead><tr><th>O que aconteceu</th><th>E-mail</th><th>Desde</th><th>O que fazer</th></tr></thead>
+          <tbody id="conferencia-lista"></tbody>
+        </table></div>
+        <p class="muted small" id="conferencia-reembolsos"></p>
+      </div>
       <div class="card">
         <h2>Assinaturas da Play</h2>
         <p class="muted small">Primeiro quem está no teste grátis (com quantos dias faltam para a 1ª cobrança), depois quem assina e por último quem cancelou. Compras com cartão de teste aparecem marcadas e não entram nas contagens. A cortesia fica na aba própria.</p>
